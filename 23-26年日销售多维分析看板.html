@@ -24,6 +24,20 @@
   }
   .card-title { font-size: 15px; font-weight: 600; color: #1f2d3d; margin-bottom: 14px; }
 
+  /* ---------- 折叠控件 ---------- */
+  .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .filter-head .card-title { margin-bottom: 0; }
+  .toggle-btn {
+    flex: 0 0 auto; font-size: 12px; padding: 6px 12px; border-radius: 14px;
+    border: 1px solid #c3cde8; background: #eef2fa; color: #5470C6;
+    cursor: pointer; font-weight: 600; white-space: nowrap; transition: all .15s;
+  }
+  .toggle-btn:hover { background: #5470C6; color: #fff; }
+  .toggle-btn:focus-visible { outline: 2px solid #5470C6; outline-offset: 2px; }
+  #filters.collapsed { display: none; }
+  .filter-bar.collapsed .filter-head { margin-bottom: 0; }
+  .filter-bar.collapsed .toolbar { margin-top: 12px; padding-top: 12px; }
+
   /* ---------- 筛选器 ---------- */
   .filter-bar { position: sticky; top: 0; z-index: 20; }
   .fgroup { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #eef1f5; }
@@ -97,6 +111,8 @@
     .tag { font-size: 11px; padding: 5px 9px; }
     .filter-bar { position: static; }
     .scope-hint { margin-left: 0; width: 100%; }
+    .filter-head { flex-wrap: wrap; gap: 8px; }
+    .toggle-btn { font-size: 11px; padding: 5px 10px; }
   }
 </style>
 </head>
@@ -105,12 +121,16 @@
 
   <div class="page-head">
     <h1>23–26年 日销售多维分析看板</h1>
-    <p>数据源：23年-26年日销售合计（原表 151,093 行日明细，已按 日期 × 大区 × 店级 × 气温段 聚合）。所有数值均直接来自源数据汇总，未做任何推断或补全。</p>
+    <p>数据截至日期：<b>2026 年 10 月 31 日</b>（覆盖 2023-01-01 至 2026-10-31，共 1,399 个销售日）。数据源：23年-26年日销售合计（原表 151,093 行日明细，已按 日期 × 大区 × 店级 × 气温段 聚合）。所有数值均直接来自源数据汇总，未做任何推断或补全。</p>
   </div>
 
   <!-- 筛选器 -->
   <div class="card filter-bar" id="filterBar">
-    <div class="card-title">筛选条件（点击标签可多选，同一维度内为「或」，不同维度间为「且」）</div>
+    <div class="filter-head">
+      <div class="card-title">筛选条件（点击标签可多选，同一维度内为「或」，不同维度间为「且」）</div>
+      <button class="toggle-btn" id="btnToggleFilter" type="button"
+              aria-expanded="true" aria-controls="filters">▲ 收起筛选</button>
+    </div>
     <div id="filters"></div>
     <div class="toolbar">
       <button class="btn ghost" id="btnAll">全选所有</button>
@@ -178,7 +198,7 @@
     </div>
     <p class="note">
       说明：① 气温维度取「最高气温」按店铺所在城市当日记录，同一日不同门店可能落在不同气温区间，因此气温筛选反映的是「处于该气温条件下的门店当日销售额」。
-      ② 气温数据更新至 2026 年 10 月；标记为「无数据」的记录表示源表中该日最高气温为「-」。
+      ② 气温数据更新至 2026 年 10 月 31 日；标记为「无数据」的记录表示源表中该日最高气温为「-」。
       ③ 季节由节气推导（立春→谷雨为春季，立夏→大暑为夏季，立秋→霜降为秋季，立冬→大寒为冬季），与源表公式一致。
       ④ 销售额对应源表「日生意额」字段。
     </p>
@@ -278,6 +298,19 @@ var RAW = {"years":["2023年","2024年","2025年","2026年"],"months":["1月","2
   }
   document.getElementById('btnAll').addEventListener('click', function () { setAllTags(true); });
   document.getElementById('btnReset').addEventListener('click', function () { setAllTags(true); });
+
+  /* ---------- 筛选区折叠 ---------- */
+  var filterBarEl = document.getElementById('filterBar');
+  var btnToggle = document.getElementById('btnToggleFilter');
+  function setFilterCollapsed(collapsed) {
+    filtersEl.classList.toggle('collapsed', collapsed);
+    filterBarEl.classList.toggle('collapsed', collapsed);
+    btnToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btnToggle.textContent = collapsed ? '▼ 展开筛选' : '▲ 收起筛选';
+  }
+  btnToggle.addEventListener('click', function () {
+    setFilterCollapsed(!filtersEl.classList.contains('collapsed'));
+  });
 
   /* ---------- 聚合计算 ---------- */
   function compute() {
